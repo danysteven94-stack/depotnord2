@@ -113,7 +113,11 @@
         <tbody id="rowsBody"></tbody>
       </table>
 
-      <button id="addRowBtn" class="btn btn-add-row">+ Ajoute yon liy</button>
+      <div class="row-actions">
+        <button id="addRowBtn" class="btn btn-add-row">+ Ajoute yon liy</button>
+        <button id="scanBtn" class="btn btn-scan" type="button">📷 Skane Tèks</button>
+      </div>
+      <input type="file" id="scanInput" accept="image/*" capture="environment" hidden>
 
       <div class="field-row prepared-row">
         <label>PRÉPARÉ PAR
@@ -125,6 +129,29 @@
 </section>
 
 <div id="toast" class="toast" hidden></div>
+
+<!-- ============ MODAL SKANE TÈKS (OCR) ============ -->
+<div id="ocrModal" class="modal-overlay" hidden>
+  <div class="modal-card">
+    <button id="ocrCloseBtn" class="modal-close" aria-label="Fèmen" type="button">✕</button>
+    <h3>Skane Tèks</h3>
+
+    <div id="ocrStatus" class="ocr-status">
+      <div class="ocr-spinner"></div>
+      <p id="ocrStatusText">Ap prepare...</p>
+      <div class="ocr-progress"><div id="ocrProgressBar" class="ocr-progress-bar"></div></div>
+    </div>
+
+    <div id="ocrResult" hidden>
+      <p class="ocr-hint">Verifye tèks la anvan w ajoute l. Chak liy pral vin yon pwodwi apa nan tablo a.</p>
+      <textarea id="ocrTextarea" rows="8" placeholder="Tèks la ap parèt isit la..."></textarea>
+      <div class="modal-actions">
+        <button id="ocrCancelBtn" class="btn btn-ghost" type="button">Anile</button>
+        <button id="ocrAddBtn" class="btn btn-primary" type="button">Ajoute kòm pwodwi</button>
+      </div>
+    </div>
+  </div>
+</div>
 
 <script src="app.js"></script>
 </body>

@@ -302,6 +302,128 @@ $("#importInput").addEventListener("change", (e) => {
   reader.readAsText(file);
 });
 
+/* ===================== SKANE TÈKS (OCR) ===================== */
+const scanBtn = $("#scanBtn");
+const scanInput = $("#scanInput");
+const ocrModal = $("#ocrModal");
+const ocrStatus = $("#ocrStatus");
+const ocrStatusText = $("#ocrStatusText");
+const ocrProgressBar = $("#ocrProgressBar");
+const ocrResult = $("#ocrResult");
+const ocrTextarea = $("#ocrTextarea");
+const ocrCancelBtn = $("#ocrCancelBtn");
+const ocrAddBtn = $("#ocrAddBtn");
+const ocrCloseBtn = $("#ocrCloseBtn");
+
+let tesseractLoadPromise = null;
+
+function loadTesseract() {
+  if (window.Tesseract) return Promise.resolve();
+  if (tesseractLoadPromise) return tesseractLoadPromise;
+  tesseractLoadPromise = new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    script.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js";
+    script.onload = () => resolve();
+    script.onerror = () => {
+      tesseractLoadPromise = null;
+      reject(new Error("Pa ka chaje motè lekti a. Verifye koneksyon entènèt ou epi eseye ankò."));
+    };
+    document.head.appendChild(script);
+  });
+  return tesseractLoadPromise;
+}
+
+const OCR_STATUS_LABELS = {
+  "loading tesseract core": "Ap chaje motè a...",
+  "initializing tesseract": "Ap inisyalize...",
+  "loading language traineddata": "Ap chaje lang lan...",
+  "initializing api": "Prèske pare...",
+  "recognizing text": "Ap li tèks la...",
+};
+
+scanBtn.addEventListener("click", () => scanInput.click());
+
+scanInput.addEventListener("change", async (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  openOcrModal();
+  try {
+    ocrStatusText.textContent = "Ap chaje motè lekti a (premye fwa a ka pran kèk segond)...";
+    await loadTesseract();
+    const text = await runOcr(file);
+    if (!text.trim()) {
+      ocrStatusText.textContent = "Pa jwenn okenn tèks. Eseye pran foto a pi pre epi pi klè.";
+      ocrProgressBar.style.width = "0%";
+      return;
+    }
+    showOcrResult(text);
+  } catch (err) {
+    ocrStatusText.textContent = err.message || "Erè pandan lekti a. Eseye ankò.";
+  } finally {
+    e.target.value = "";
+  }
+});
+
+async function runOcr(file) {
+  const worker = await Tesseract.createWorker("fra", 1, {
+    logger: (m) => {
+      if (m.status && OCR_STATUS_LABELS[m.status]) {
+        ocrStatusText.textContent = OCR_STATUS_LABELS[m.status];
+      }
+      if (m.status === "recognizing text" && typeof m.progress === "number") {
+        ocrProgressBar.style.width = Math.round(m.progress * 100) + "%";
+      }
+    },
+  });
+  const { data } = await worker.recognize(file);
+  await worker.terminate();
+  return data.text || "";
+}
+
+function openOcrModal() {
+  ocrModal.hidden = false;
+  ocrStatus.hidden = false;
+  ocrResult.hidden = true;
+  ocrStatusText.textContent = "Ap prepare...";
+  ocrProgressBar.style.width = "0%";
+}
+
+function closeOcrModal() {
+  ocrModal.hidden = true;
+}
+
+function showOcrResult(text) {
+  ocrStatus.hidden = true;
+  ocrResult.hidden = false;
+  ocrTextarea.value = text.trim();
+}
+
+ocrCancelBtn.addEventListener("click", closeOcrModal);
+ocrCloseBtn.addEventListener("click", closeOcrModal);
+ocrModal.addEventListener("click", (e) => {
+  if (e.target === ocrModal) closeOcrModal();
+});
+
+ocrAddBtn.addEventListener("click", () => {
+  const lines = ocrTextarea.value
+    .split("\n")
+    .map((l) => l.trim())
+    .filter(Boolean);
+  if (lines.length === 0) {
+    closeOcrModal();
+    return;
+  }
+  const sheet = getCurrentSheet();
+  lines.forEach((line) => {
+    const row = { id: uid(), produit: line, qty: "", avarie: "" };
+    sheet.rows.push(row);
+    rowsBody.appendChild(buildRowEl(row));
+  });
+  scheduleSave();
+  closeOcrModal();
+  showToast(`${lines.length} liy ajoute kòm pwodwi.`);
+});
+
 /* ===================== DEMAJE ===================== */
 (function init() {
   loadSheets();
