@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dépôt Nord — Fèy Envantè</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📦</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ============ ECRAN KONEKSYON ============ -->
+<section id="lockScreen" class="screen lock-screen">
+  <div class="lock-card">
+    <div class="lock-mark">DK</div>
+    <h1 class="brand-title">DÉPÔT NORD</h1>
+    <p class="brand-sub">Route Nationale #6, Quartier Morin, Nord, Haïti</p>
+    <div class="lock-divider"></div>
+    <p class="lock-label">Konekte pou kontinye</p>
+    <form id="lockForm" autocomplete="off">
+      <div class="input-group">
+        <label for="userField">Non itilizatè</label>
+        <input type="text" id="userField" class="text-field" placeholder="admin" autocomplete="username" autocapitalize="off" spellcheck="false">
+      </div>
+      <div class="input-group">
+        <label for="passField">Modpass</label>
+        <div class="pass-wrap">
+          <input type="password" id="passField" class="text-field" placeholder="••••" autocomplete="current-password">
+          <button type="button" id="togglePass" class="toggle-pass" aria-label="Montre modpass">👁</button>
+        </div>
+      </div>
+      <p id="lockError" class="lock-error" hidden>Non itilizatè oswa modpass la pa bon.</p>
+      <button type="submit" class="btn btn-primary btn-full">Konekte</button>
+    </form>
+  </div>
+</section>
+
+<!-- ============ ECRAN LIS FEY ============ -->
+<section id="listScreen" class="screen" hidden>
+  <header class="app-header">
+    <div class="app-header-brand">
+      <div class="mark-small">DK</div>
+      <div>
+        <h1>DÉPÔT NORD</h1>
+        <p>Fèy Envantè</p>
+      </div>
+    </div>
+    <div class="app-header-actions">
+      <button id="exportBtn" class="btn btn-ghost" title="Telechaje yon backup">⭳ Ekspòte</button>
+      <label class="btn btn-ghost" title="Chaje yon backup" style="cursor:pointer;">
+        ⭱ Enpòte
+        <input type="file" id="importInput" accept="application/json" hidden>
+      </label>
+      <button id="lockAppBtn" class="btn btn-ghost" title="Bloke aplikasyon an">🔒</button>
+    </div>
+  </header>
+
+  <main class="list-main">
+    <div class="list-toolbar">
+      <div>
+        <h2>Fèy yo</h2>
+        <p class="list-sub">Tout fèy envantè k ap sove sou aparèy sa a</p>
+      </div>
+      <button id="newSheetBtn" class="btn btn-primary">+ Nouvo Fèy</button>
+    </div>
+    <div id="sheetList" class="sheet-grid"></div>
+    <p id="emptyState" class="empty-state" hidden>
+      Poko gen okenn fèy. Klike sou <strong>+ Nouvo Fèy</strong> pou kòmanse.
+    </p>
+  </main>
+</section>
+
+<!-- ============ ECRAN EDITE FEY ============ -->
+<section id="editorScreen" class="screen" hidden>
+  <header class="app-header">
+    <div class="app-header-brand">
+      <button id="backBtn" class="btn btn-ghost back-btn">← Retou</button>
+    </div>
+    <div class="app-header-actions">
+      <span id="saveStatus" class="save-status">Anrejistre</span>
+      <button id="printBtn" class="btn btn-ghost">🖨 Enprime</button>
+      <button id="deleteSheetBtn" class="btn btn-danger-ghost">🗑 Efase</button>
+    </div>
+  </header>
+
+  <main class="editor-main">
+    <div class="sheet-paper">
+      <div class="sheet-paper-head">
+        <div class="mark-medium">DK</div>
+        <div>
+          <h1 class="brand-title small">DÉPÔT NORD</h1>
+          <p class="brand-sub">Route Nationale #6, Quartier Morin, Nord, Haïti</p>
+        </div>
+      </div>
+
+      <div class="field-row">
+        <label>DATE
+          <input type="date" id="dateField">
+        </label>
+      </div>
+
+      <table class="prod-table">
+        <thead>
+          <tr>
+            <th class="col-produit">PRODUIT</th>
+            <th class="col-qty">QUANTITÉ</th>
+            <th class="col-avarie">AVARIÉ</th>
+            <th class="col-action"></th>
+          </tr>
+        </thead>
+        <tbody id="rowsBody"></tbody>
+      </table>
+
+      <button id="addRowBtn" class="btn btn-add-row">+ Ajoute yon liy</button>
+
+      <div class="field-row prepared-row">
+        <label>PRÉPARÉ PAR
+          <input type="text" id="preparedField" placeholder="Non moun ki prepare fèy la">
+        </label>
+      </div>
+    </div>
+  </main>
+</section>
+
+<div id="toast" class="toast" hidden></div>
+
+<script src="app.js"></script>
+</body>
+</html>
